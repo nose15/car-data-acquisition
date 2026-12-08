@@ -1,0 +1,8 @@
+.git
+.idea
+.vscode
+.cursor
+.claude
+target
+*.md
+.env

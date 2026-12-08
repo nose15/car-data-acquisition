@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: data-acquisition
+  datasource:
+    url: jdbc:postgresql://localhost:5432/${POSTGRES_DB:data_acquisition}
+    username: ${POSTGRES_USER:data_acquisition}
+    password: ${POSTGRES_PASSWORD:data_acquisition}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true

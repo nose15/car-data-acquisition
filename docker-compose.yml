@@ -1,0 +1,36 @@
+name: data-acquisition
+
+services:
+  db:
+    image: timescale/timescaledb:2.32.2-pg18
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-data_acquisition}
+      POSTGRES_USER: ${POSTGRES_USER:-data_acquisition}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-data_acquisition}
+    ports:
+      - "5432:5432"
+    volumes:
+      - timescale_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+    restart: unless-stopped
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-data_acquisition}
+      POSTGRES_USER: ${POSTGRES_USER:-data_acquisition}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-data_acquisition}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  timescale_data:
